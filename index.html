@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>들리니 내 미래야 — 미래 직업 체험</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .page{display:none}.page.active{display:block}
+    .oval-guide{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+    .oval-guide::after{content:"";width:65vmin;height:85vmin;border:4px solid rgba(255,255,255,.9);border-radius:50%/60%;box-shadow:0 0 0 9999px rgba(0,0,0,.35) inset}
+    .sparkle{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+    .card{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff}
+    .btn{height:44px;border-radius:10px}
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+  <div class="max-w-xl mx-auto p-4 space-y-4">
+    <!-- HOME -->
+    <section id="home" class="page active p-6 bg-white rounded-2xl shadow space-y-4 text-center">
+      <div class="flex items-center justify-center gap-2">
+        <label for="langSel" class="text-sm text-slate-600">Language</label>
+        <select id="langSel" class="border rounded px-2 py-1 text-sm">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="ne">नेपाली</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+      <h1 id="t_title" class="text-2xl font-bold">들리니 내 미래야,</h1>
+      <p id="t_sub" class="text-slate-600">한 장의 사진으로, 미래 나의 모습을 만나봅시다</p>
+      <button id="goStart" class="mt-4 px-6 btn bg-indigo-600 text-white"><span id="t_start">나의 미래 개척하기</span> →</button>
+    </section>
+
+    <!-- CAMERA -->
+    <section id="cam" class="page p-4 bg-white rounded-2xl shadow space-y-3">
+      <h2 id="t_camera" class="text-lg font-semibold">사진 촬영</h2>
+      <ul class="text-sm text-slate-600 list-disc pl-5">
+        <li id="t_tip1">얼굴이 타원 가이드 안에 오도록 가운데 서세요.</li>
+        <li id="t_tip2">배경은 단순하게, 밝은 곳에서 촬영하세요.</li>
+        <li id="t_tip3">모자를 벗고 표정은 자연스럽게!</li>
+      </ul>
+      <div class="relative bg-black rounded-xl overflow-hidden">
+        <video id="v" class="w-full aspect-[3/4]" autoplay playsinline muted></video>
+        <div class="oval-guide"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="openCam" class="btn bg-slate-700 text-white">📷 <span id="t_openCam">카메라 켜기</span></button>
+        <button id="upload" class="btn bg-slate-200">📁 <span id="t_upload">사진 업로드</span></button>
+      </div>
+      <input id="file" type="file" accept="image/*" class="hidden"/>
+      <button id="shot" class="w-full btn bg-indigo-600 text-white"><span id="t_shot">사진 촬영</span></button>
+      <canvas id="c" class="hidden"></canvas>
+    </section>
+
+    <!-- REVIEW -->
+    <section id="rev" class="page p-4 bg-white rounded-2xl shadow space-y-3 text-center">
+      <h2 id="t_usephoto" class="text-lg font-semibold">이 사진을 이용하시겠습니까?</h2>
+      <img id="revImg" class="mx-auto max-h-96 rounded border"/>
+      <div class="grid grid-cols-2 gap-2 mt-2">
+        <button id="revOk" class="btn bg-emerald-600 text-white"><span id="t_ok">확인</span></button>
+        <button id="revBack" class="btn bg-slate-200"><span id="t_retry">다시</span></button>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section id="jobs" class="page p-4 bg-white rounded-2xl shadow space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="t_jobsel" class="text-lg font-semibold">직업 선택</h2>
+        <button id="jobsBack" class="text-sm text-slate-600">← <span id="t_back">돌아가기</span></button>
+      </div>
+      <h3 id="t_new" class="font-semibold mt-2">최근 유망 직업</h3>
+      <div id="jobsNew" class="grid grid-cols-2 gap-2"></div>
+      <h3 id="t_old" class="font-semibold mt-4">기존 유망 직업</h3>
+      <div id="jobsOld" class="grid grid-cols-2 gap-2"></div>
+
+      <div class="mt-4 card">
+        <label class="block text-sm font-semibold mb-2" id="t_other">그 외 직업</label>
+        <div class="flex gap-2">
+          <input id="otherJob" class="flex-1 border rounded px-2" placeholder="직접 입력"/>
+          <button id="otherChoose" class="btn bg-amber-500 text-white">선택</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUME -->
+    <section id="res" class="page p-4 bg-white rounded-2xl shadow space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="t_resume" class="text-lg font-semibold">이력서</h2>
+        <button id="resBack" class="text-sm text-slate-600">← <span id="t_back2">돌아가기</span></button>
+      </div>
+      <p class="text-sm"><span id="t_selected">선택한 직업</span>: <b id="jobBadge"></b></p>
+      <textarea id="intro" class="w-full h-24 border rounded p-2" placeholder="자기 소개"></textarea>
+      <textarea id="strengths" class="w-full h-20 border rounded p-2" placeholder="나의 강점"></textarea>
+      <textarea id="efforts" class="w-full h-20 border rounded p-2" placeholder="이 직업을 갖기 위해 노력한 것"></textarea>
+      <button id="resGo" class="w-full btn bg-indigo-600 text-white"><span id="t_feedbackBtn">AI 피드백 받기</span></button>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section id="fb" class="page p-4 bg-white rounded-2xl shadow space-y-3">
+      <h2 id="t_fbtitle" class="text-lg font-semibold">AI 서술형 피드백</h2>
+      <pre id="fbText" class="whitespace-pre-wrap text-slate-800"></pre>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="fbBack" class="btn bg-slate-200">← <span id="t_edit">수정하기</span></button>
+        <button id="fbEvo" class="btn bg-rose-600 text-white">✨ <span id="t_future">20년 뒤…</span></button>
+      </div>
+      <p id="waitMsg" class="text-xs text-slate-500 hidden">잠시 기다려 주십시오. 최대 5분이 소요됩니다…</p>
+    </section>
+
+    <!-- EVOLUTION -->
+    <section id="evo" class="page p-4 bg-white rounded-2xl shadow space-y-3">
+      <h2 id="t_evo" class="text-lg font-semibold">20년 뒤, 나는 이렇게 멋진 직업인이 되었어요!</h2>
+      <p id="evoStatus" class="text-xs text-slate-500"></p>
+      <video id="vidOut" class="w-full rounded border bg-black" controls playsinline></video>
+      <button id="goHome" class="w-full btn bg-slate-200"><span id="t_home">처음으로</span></button>
+      <canvas id="spark" class="sparkle"></canvas>
+    </section>
+  </div>
+
+<script>
+const SORA_BACKEND = "/api/sora";
+const FEEDBACK_API = "/api/feedback";
+
+const $ = (s)=>document.querySelector(s);
+function swap(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('#'+id).classList.add('active');
+}
+
+let stream=null;
+let photoData="";
+let jobKey="", jobLabel="";
+let lang="ko";
+
+// i18n dictionary
+const I18N = {
+  ko:{ title:"들리니 내 미래야,", sub:"한 장의 사진으로, 미래 나의 모습을 만나봅시다", start:"나의 미래 개척하기",
+       camera:"사진 촬영", tip1:"얼굴이 타원 가이드 안에 오도록 가운데 서세요.", tip2:"배경은 단순하게, 밝은 곳에서 촬영하세요.", tip3:"모자를 벗고 표정은 자연스럽게!",
+       openCam:"카메라 켜기", upload:"사진 업로드", shot:"사진 촬영", usephoto:"이 사진을 이용하시겠습니까?", ok:"확인", retry:"다시",
+       jobsel:"직업 선택", back:"돌아가기", new:"최근 유망 직업", old:"기존 유망 직업", other:"그 외 직업",
+       resume:"이력서", back2:"돌아가기", selected:"선택한 직업", feedbackBtn:"AI 피드백 받기",
+       fbtitle:"AI 서술형 피드백", edit:"수정하기", future:"20년 뒤…", wait:"잠시 기다려 주십시오. 최대 5분이 소요됩니다…",
+       evo:"20년 뒤, 나는 이렇게 멋진 직업인이 되었어요!", home:"처음으로"
+  },
+  en:{ title:"Hey, my future,", sub:"Meet your future self with just one photo.", start:"Start my future",
+       camera:"Take a photo", tip1:"Keep your face inside the oval guide.", tip2:"Use a bright, simple background.", tip3:"No hats, natural expression!",
+       openCam:"Enable camera", upload:"Upload photo", shot:"Take photo", usephoto:"Use this photo?", ok:"OK", retry:"Retry",
+       jobsel:"Choose a job", back:"Back", new:"Rising jobs", old:"Classic jobs", other:"Other job",
+       resume:"Resume", back2:"Back", selected:"Selected job", feedbackBtn:"Get AI feedback",
+       fbtitle:"AI Narrative Feedback", edit:"Edit", future:"In 20 years…", wait:"Please wait. This can take up to 5 minutes…",
+       evo:"In 20 years, I became this awesome professional!", home:"Go home"
+  },
+  zh:{ title:"嘿，我的未来，", sub:"只用一张照片，看看未来的自己。", start:"开启我的未来",
+       camera:"拍照", tip1:"把脸放在椭圆指南内。", tip2:"背景要简单明亮。", tip3:"不要戴帽子，表情自然。",
+       openCam:"开启相机", upload:"上传照片", shot:"拍照", usephoto:"使用这张照片吗？", ok:"确认", retry:"重拍",
+       jobsel:"选择职业", back:"返回", new:"热门新兴职业", old:"传统热门职业", other:"其他职业",
+       resume:"简历", back2:"返回", selected:"已选职业", feedbackBtn:"获取AI反馈",
+       fbtitle:"AI文字反馈", edit:"修改", future:"20年后…", wait:"请稍候。最多需要5分钟…",
+       evo:"20年后，我成为了这样一名出色的职业人！", home:"回到首页"
+  },
+  vi:{ title:"Này, tương lai của mình,", sub:"Gặp bản thân trong tương lai chỉ với một bức ảnh.", start:"Bắt đầu tương lai của tôi",
+       camera:"Chụp ảnh", tip1:"Giữ khuôn mặt trong khung bầu dục.", tip2:"Phông nền đơn giản và sáng.", tip3:"Không đội mũ, biểu cảm tự nhiên.",
+       openCam:"Bật máy ảnh", upload:"Tải ảnh lên", shot:"Chụp", usephoto:"Dùng ảnh này?", ok:"Đồng ý", retry:"Chụp lại",
+       jobsel:"Chọn nghề", back:"Quay lại", new:"Nghề đang lên", old:"Nghề truyền thống", other:"Nghề khác",
+       resume:"Sơ yếu lý lịch", back2:"Quay lại", selected:"Nghề đã chọn", feedbackBtn:"Nhận góp ý AI",
+       fbtitle:"Phản hồi dạng kể", edit:"Sửa", future:"Sau 20 năm…", wait:"Vui lòng đợi. Có thể mất tới 5 phút…",
+       evo:"Sau 20 năm, mình trở thành người chuyên nghiệp tuyệt vời như thế này!", home:"Về trang đầu"
+  },
+  ne:{ title:"हेर, मेरो भविष्य,", sub:"एउटा फोटोमै भविष्यको आफैँलाई भेटौँ।", start:"मेरो भविष्य सुरु गर्नुहोस्",
+       camera:"फोटो खिच्ने", tip1:"मुख अण्डाकार गाइडभित्र राख्नुहोस्।", tip2:"उज्यालो र सजिलो पृष्ठभूमि प्रयोग गर्नुहोस्।", tip3:"टोपी बिना, स्वाभाविक भाव।",
+       openCam:"क्यामेरा खोल्नुहोस्", upload:"फोटो अपलोड", shot:"फोटो खिच्नुहोस्", usephoto:"यो फोटो प्रयोग गर्ने?", ok:"ठीक छ", retry:"फेरि",
+       jobsel:"पेशा छान्नुहोस्", back:"फर्कनुहोस्", new:"उदीयमान पेशा", old:"परम्परागत लोकप्रिय पेशा", other:"अन्य पेशा",
+       resume:"जीवनवृत्त", back2:"फर्कनुहोस्", selected:"छानिएको पेशा", feedbackBtn:"AI प्रतिक्रिया पाउनुहोस्",
+       fbtitle:"AI कथात्मक प्रतिक्रिया", edit:"सम्पादन", future:"२० वर्षपछि…", wait:"कृपया पर्खनुहोस्। अधिकतम ५ मिनेट लाग्न सक्छ…",
+       evo:"२० वर्षपछि, म यस्तो अद्भुत पेशेवर बन्छु!", home:"होममा फर्कनुहोस्"
+  },
+  es:{ title:"Hola, mi futuro,", sub:"Con una sola foto, conoce a tu yo del futuro.", start:"Comenzar mi futuro",
+       camera:"Tomar foto", tip1:"Mantén tu cara dentro de la guía ovalada.", tip2:"Fondo simple y luminoso.", tip3:"Sin gorra, expresión natural.",
+       openCam:"Activar cámara", upload:"Subir foto", shot:"Tomar foto", usephoto:"¿Usar esta foto?", ok:"Aceptar", retry:"Repetir",
+       jobsel:"Elige una profesión", back:"Atrás", new:"Profesiones en auge", old:"Profesiones clásicas", other:"Otra profesión",
+       resume:"Currículum", back2:"Atrás", selected:"Profesión elegida", feedbackBtn:"Obtener retroalimentación de IA",
+       fbtitle:"Feedback narrativo de IA", edit:"Editar", future:"Dentro de 20 años…", wait:"Espera por favor. Puede tardar hasta 5 minutos…",
+       evo:"¡Dentro de 20 años, me convertí en un/a profesional increíble!", home:"Inicio"
+  }
+};
+
+// Jobs: icons + hints + translations
+const JOBS = [
+  { key:"ai", icon:"🤖", labels:{ko:"AI 엔지니어", en:"AI Engineer", zh:"AI 工程师", vi:"Kỹ sư AI", ne:"एआई इन्जिनियर", es:"Ingeniero/a de IA"}, hint:{ko:"머신러닝·생성형", en:"ML & Generative", zh:"机器学习/生成式", vi:"ML & Tạo sinh", ne:"एमएल/जेनेरेटिभ", es:"ML y generativa"} },
+  { key:"cyber", icon:"🛡️", labels:{ko:"사이버 보안", en:"Cybersecurity", zh:"网络安全", vi:"An ninh mạng", ne:"सायबर सुरक्षा", es:"Ciberseguridad"}, hint:{ko:"해킹 방어", en:"Defend hacking", zh:"防御入侵", vi:"Chống tấn công", ne:"ह्याकिङबाट बचाऊ", es:"Defensa ante ataques"} },
+  { key:"data", icon:"📊", labels:{ko:"데이터 사이언티스트", en:"Data Scientist", zh:"数据科学家", vi:"Nhà khoa học dữ liệu", ne:"डाटा वैज्ञानिक", es:"Científico/a de datos"}, hint:{ko:"분석·예측", en:"Analysis & ML", zh:"分析/预测", vi:"Phân tích & ML", ne:"विश्लेषण", es:"Análisis y ML"} },
+  { key:"robot", icon:"🦾", labels:{ko:"로보틱스 엔지니어", en:"Robotics Engineer", zh:"机器人工程师", vi:"Kỹ sư robot", ne:"रोबोटिक्स इन्जिनियर", es:"Ingeniero/a robótica"}, hint:{ko:"하드웨어+소프트", en:"Hardware + SW", zh:"软硬结合", vi:"Phần cứng + PM", ne:"हार्डवेयर+सफ्टवेयर", es:"Hardware + software"} },
+  { key:"xrexp", icon:"🕶️", labels:{ko:"XR/메타버스 크리에이터", en:"XR/Metaverse Creator", zh:"XR/元宇宙创作者", vi:"Sáng tạo XR/Metaverse", ne:"XR/मेटाभर्स क्रिएटर", es:"Creador/a XR/Metaverso"}, hint:{ko:"3D·가상경험", en:"3D & virtual", zh:"三维/虚拟", vi:"3D & ảo", ne:"३डी/भर्चुअल", es:"3D y virtual"} },
+  { key:"renew", icon:"⚡", labels:{ko:"신재생에너지 엔지니어", en:"Renewable Energy Eng.", zh:"可再生能源工程", vi:"Kỹ sư năng lượng tái tạo", ne:"नविकरणीय ऊर्जा", es:"Ing. Energía renovable"}, hint:{ko:"태양광·풍력", en:"Solar & wind", zh:"光伏/风能", vi:"Năng lượng mặt trời/gió", ne:"सौर/हावा", es:"Solar y eólica"} },
+  { key:"bio", icon:"🧬", labels:{ko:"바이오 연구원", en:"Bio Researcher", zh:"生物研究员", vi:"Nghiên cứu sinh học", ne:"जैविक अनुसन्धान", es:"Investigador/a bio"}, hint:{ko:"세포·유전자", en:"Cells & genes", zh:"细胞/基因", vi:"Tế bào/Gen", ne:"कोशिका/जीन", es:"Células y genes"} },
+  { key:"climate", icon:"🌍", labels:{ko:"기후 분석가", en:"Climate Analyst", zh:"气候分析师", vi:"Phân tích khí hậu", ne:"जलवायु विश्लेषक", es:"Analista climático"}, hint:{ko:"환경데이터", en:"Env. data", zh:"环境数据", vi:"Dữ liệu môi trường", ne:"पर्यावरण डाटा", es:"Datos ambientales"} },
+  { key:"drone", icon:"🚁", labels:{ko:"드론 파일럿", en:"Drone Pilot", zh:"无人机飞手", vi:"Phi công drone", ne:"ड्रोन पाइलट", es:"Piloto de dron"}, hint:{ko:"촬영·측량", en:"Filming/survey", zh:"航拍/测绘", vi:"Quay/đo đạc", ne:"चित्र/सर्भे", es:"Filmación/levantamiento"} },
+  { key:"health", icon:"📱", labels:{ko:"디지털 헬스케어", en:"Digital Healthcare", zh:"数字医疗", vi:"Chăm sóc sức khỏe số", ne:"डिजिटल हेल्थकेयर", es:"Salud digital"}, hint:{ko:"앱·장치 기획", en:"App/device PM", zh:"应用/设备", vi:"Ứng dụng/thiết bị", ne:"एप/उपकरण", es:"Apps y dispositivos"} },
+  { key:"teacher", icon:"🧑‍🏫", labels:{ko:"교사", en:"Teacher", zh:"教师", vi:"Giáo viên", ne:"शिक्षक", es:"Docente"}, hint:{ko:"가르치기", en:"Teaching", zh:"教学", vi:"Giảng dạy", ne:"पढाउने", es:"Enseñar"} },
+  { key:"doctor", icon:"🩺", labels:{ko:"의사", en:"Doctor", zh:"医生", vi:"Bác sĩ", ne:"चिकित्सक", es:"Médico/a"}, hint:{ko:"진료·치료", en:"Care & treatment", zh:"诊疗", vi:"Khám chữa", ne:"उपचार", es:"Atención y tratamiento"} },
+  { key:"nurse", icon:"👩‍⚕️", labels:{ko:"간호사", en:"Nurse", zh:"护士", vi:"Y tá", ne:"नर्स", es:"Enfermero/a"}, hint:{ko:"돌봄", en:"Care", zh:"护理", vi:"Chăm sóc", ne:"हेरचाह", es:"Cuidado"} },
+  { key:"lawyer", icon:"⚖️", labels:{ko:"변호사", en:"Lawyer", zh:"律师", vi:"Luật sư", ne:"वकिल", es:"Abogado/a"}, hint:{ko:"법·상담", en:"Law & counsel", zh:"法律咨询", vi:"Tư vấn pháp lý", ne:"कानुन/परामर्श", es:"Derecho y consejo"} },
+  { key:"civil", icon:"🏗️", labels:{ko:"토목 엔지니어", en:"Civil Engineer", zh:"土木工程师", vi:"Kỹ sư xây dựng", ne:"सिभिल इन्जिनियर", es:"Ingeniero/a civil"}, hint:{ko:"도로·다리", en:"Roads/bridges", zh:"道路/桥梁", vi:"Đường/cầu", ne:"सडक/पुल", es:"Carreteras/puentes"} },
+  { key:"archi", icon:"🏛️", labels:{ko:"건축가", en:"Architect", zh:"建筑师", vi:"Kiến trúc sư", ne:"आर्किटेक्ट", es:"Arquitecto/a"}, hint:{ko:"건물 디자인", en:"Building design", zh:"建筑设计", vi:"Thiết kế công trình", ne:"भवन डिजाइन", es:"Diseño de edificios"} },
+  { key:"account", icon:"🧾", labels:{ko:"회계사", en:"Accountant", zh:"会计师", vi:"Kế toán viên", ne:"एकाउन्टेन्ट", es:"Contador/a"}, hint:{ko:"재무·장부", en:"Finance/books", zh:"财务/账目", vi:"Tài chính/sổ sách", ne:"वित्त/लेखापत्र", es:"Finanzas/libros"} },
+  { key:"pharm", icon:"💊", labels:{ko:"약사", en:"Pharmacist", zh:"药师", vi:"Dược sĩ", ne:"फार्मासिस्ट", es:"Farmacéutico/a"}, hint:{ko:"약·상담", en:"Meds & advice", zh:"药物/建议", vi:"Thuốc/tư vấn", ne:"औषधि/सल्लाह", es:"Medicinas/consejo"} },
+  { key:"pilot", icon:"✈️", labels:{ko:"항공기 조종사", en:"Pilot", zh:"飞行员", vi:"Phi công", ne:"पाइलट", es:"Piloto"}, hint:{ko:"비행", en:"Flight", zh:"飞行", vi:"Bay", ne:"उडान", es:"Vuelo"} },
+  { key:"chef", icon:"👨‍🍳", labels:{ko:"셰프", en:"Chef", zh:"主厨", vi:"Bếp trưởng", ne:"शेफ", es:"Chef"}, hint:{ko:"요리", en:"Cooking", zh:"烹饪", vi:"Nấu ăn", ne:"खाना पकाउने", es:"Cocina"} }
+];
+
+function jobLabelFor(key){ const obj = JOBS.find(j=>j.key===key); return obj ? (obj.labels[lang]||obj.labels.ko) : key; }
+function jobHintFor(key){ const obj = JOBS.find(j=>j.key===key); return obj ? (obj.hint[lang]||obj.hint.ko) : ""; }
+function jobIconFor(key){ const obj = JOBS.find(j=>j.key===key); return obj ? obj.icon : "💼"; }
+
+// HOME
+$('#langSel').addEventListener('change', e=>{ lang = e.target.value; applyI18N(); });
+function applyI18N(){
+  const t = I18N[lang] || I18N.ko;
+  $('#t_title').textContent=t.title; $('#t_sub').textContent=t.sub; $('#t_start').textContent=t.start;
+  $('#t_camera').textContent=t.camera; $('#t_tip1').textContent=t.tip1; $('#t_tip2').textContent=t.tip2; $('#t_tip3').textContent=t.tip3;
+  $('#t_openCam').textContent=t.openCam; $('#t_upload').textContent=t.upload; $('#t_shot').textContent=t.shot;
+  $('#t_usephoto').textContent=t.usephoto; $('#t_ok').textContent=t.ok; $('#t_retry').textContent=t.retry;
+  $('#t_jobsel').textContent=t.jobsel; $('#t_back').textContent=t.back; $('#t_new').textContent=t.new; $('#t_old').textContent=t.old; $('#t_other').textContent=t.other;
+  $('#t_resume').textContent=t.resume; $('#t_back2').textContent=t.back2; $('#t_selected').textContent=t.selected; $('#t_feedbackBtn').textContent=t.feedbackBtn;
+  $('#t_fbtitle').textContent=t.fbtitle; $('#t_edit').textContent=t.edit; $('#t_future').textContent=t.future;
+  $('#t_evo').textContent=t.evo; $('#t_home').textContent=t.home;
+  // wait text may be shown later
+  $('#waitMsg').textContent = t.wait;
+}
+applyI18N();
+
+$('#goStart').addEventListener('click', ()=> swap('cam'));
+
+// CAMERA
+async function openCam(){
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio:false });
+    const v = $('#v'); v.srcObject = stream; await v.play();
+  }catch(e){
+    alert('카메라 권한이 거부되었거나 사용할 수 없습니다. 사진 업로드 버튼을 이용하세요.');
+  }
+}
+$('#openCam').addEventListener('click', openCam);
+$('#upload').addEventListener('click', ()=> $('#file').click());
+$('#file').addEventListener('change', e=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ photoData = String(r.result||""); $('#revImg').src = photoData; swap('rev'); };
+  r.readAsDataURL(f);
+});
+
+$('#shot').addEventListener('click', async ()=>{
+  const v = $('#v');
+  if(!v.videoWidth){ alert('먼저 카메라를 켜주세요.'); return; }
+  const c = $('#c'); c.width = v.videoWidth; c.height = v.videoHeight;
+  const ctx = c.getContext('2d'); ctx.drawImage(v,0,0,c.width,c.height);
+  photoData = c.toDataURL('image/jpeg',0.92);
+  $('#revImg').src = photoData;
+  swap('rev');
+});
+
+// REVIEW
+$('#revBack').addEventListener('click', ()=> swap('cam'));
+$('#revOk').addEventListener('click', ()=>{
+  const jn = $('#jobsNew'), jo = $('#jobsOld'); jn.innerHTML=""; jo.innerHTML="";
+  // First 10 are "new", last 10 are "old"
+  JOBS.slice(0,10).forEach(j=> jn.appendChild(jobCard(j)));
+  JOBS.slice(10).forEach(j=> jo.appendChild(jobCard(j)));
+  swap('jobs');
+});
+
+function jobCard(j){
+  const btn = document.createElement('button');
+  btn.className = "card text-left hover:bg-slate-50";
+  btn.innerHTML = `<div class="flex items-start gap-3">
+    <div class="text-2xl">${j.icon}</div>
+    <div class="flex-1"><div class="font-semibold">${j.labels[lang]||j.labels.ko}</div>
+    <div class="text-xs text-slate-500">${j.hint[lang]||j.hint.ko}</div></div></div>`;
+  btn.onclick = ()=> selectJob(j.key);
+  return btn;
+}
+
+// JOBS
+function selectJob(key){
+  jobKey=key; jobLabel=jobLabelFor(key);
+  $('#jobBadge').textContent = jobLabel;
+  swap('res');
+}
+$('#jobsBack').addEventListener('click', ()=> swap('rev'));
+
+$('#otherChoose').addEventListener('click', ()=>{
+  const val = ($('#otherJob').value||"").trim();
+  if(!val){ alert("직업명을 입력하세요."); return; }
+  jobKey="other"; jobLabel=val;
+  $('#jobBadge').textContent = jobLabel;
+  swap('res');
+});
+
+// RESUME
+$('#resBack').addEventListener('click', ()=> swap('jobs'));
+$('#resGo').addEventListener('click', async ()=>{
+  const intro = $('#intro').value;
+  const strengths = $('#strengths').value;
+  const efforts = $('#efforts').value;
+  const fbText = $('#fbText');
+  fbText.textContent = '⏳ AI가 이력서를 읽고 있어요…';
+  swap('fb');
+  try {
+    const r = await fetch(FEEDBACK_API, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ lang, jobLabel, intro, strengths, efforts })
+    });
+    const j = await r.json();
+    fbText.textContent = j.ok ? (j.feedback || '(결과 없음)') : ('오류: ' + (j.error || 'Unknown'));
+  } catch (e){
+    fbText.textContent = '요청 실패: ' + e.message;
+  }
+});
+$('#fbBack').addEventListener('click', ()=> swap('res'));
+
+// Evolution trigger from Feedback
+function playFanfare(){
+  try{
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const now = ac.currentTime;
+    [0,4,7,12].forEach((semi,i)=>{
+      const o = ac.createOscillator(); const g = ac.createGain();
+      o.type='triangle'; o.frequency.value = 440 * (2 ** (semi/12));
+      g.gain.setValueAtTime(0, now+i*0.02);
+      g.gain.linearRampToValueAtTime(0.2, now+i*0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now+0.7+i*0.02);
+      o.connect(g).connect(ac.destination); o.start(now+i*0.01); o.stop(now+0.72+i*0.02);
+    });
+  }catch(e){}
+}
+function sparkle(){
+  const canvas = $('#spark'); const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const stars = Array.from({length:150},()=> ({
+    x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+    r: Math.random()*2+0.5, v: Math.random()*0.7+0.3
+  }));
+  let running = true;
+  const loop=()=>{
+    if(!$('#evo').classList.contains('active')) { running=false; return; }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const s of stars){
+      ctx.globalAlpha = 0.6+0.4*Math.random();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+      s.y -= s.v; if(s.y< -5){ s.y = canvas.height+5; s.x = Math.random()*canvas.width; }
+    }
+    if (running) requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+$('#fbEvo').addEventListener('click', async ()=>{
+  // Show wait message on feedback screen
+  $('#waitMsg').classList.remove('hidden');
+  // Fanfare + navigate immediately to evolution screen
+  playFanfare(); sparkle(); swap('evo');
+  // Kick off Sora right away
+  const evoStatus = $('#evoStatus'); const vid = $('#vidOut');
+  evoStatus.textContent = (I18N[lang]?.wait) || I18N.ko.wait;
+  try{
+    const r = await fetch(SORA_BACKEND, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ imageDataUrl: photoData, jobLabel })
+    });
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || 'Sora 오류');
+    evoStatus.textContent = '✅ 완료! 재생을 시작합니다.';
+    vid.src = j.videoUrl; vid.load(); vid.play?.();
+  }catch(e){
+    evoStatus.textContent = '⚠️ 생성 실패: ' + e.message;
+  } finally {
+    $('#waitMsg').classList.add('hidden');
+  }
+});
+
+$('#goHome').addEventListener('click', ()=>{
+  $('#intro').value=''; $('#strengths').value=''; $('#efforts').value='';
+  $('#fbText').textContent='';
+  if (stream) { stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  swap('home');
+});
+</script>
+</body>
+</html>
